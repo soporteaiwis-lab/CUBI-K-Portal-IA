@@ -1,6 +1,6 @@
 export enum UserRole {
-  ADMIN = 'admin',
-  STUDENT = 'student'
+  ADMIN = 'ADMIN',
+  STUDENT = 'STUDENT'
 }
 
 export interface User {
@@ -9,52 +9,53 @@ export interface User {
   email: string;
   role: UserRole;
   avatarUrl: string;
-  company: string; // e.g., "CUBI-K"
+  company: string;
+  jobTitle?: string;
 }
 
-export type VideoSource = 'youtube' | 'drive';
-
-export interface QuizQuestion {
-  question: string;
-  options: string[];
-  correctAnswer: number; // index 0-3
-}
-
-export interface ClassModule {
+// Estructura de Curso más robusta (PostgreSQL/Firebase style)
+export interface Course {
   id: string;
   title: string;
-  description: string;
-  phase: string; // e.g., "Fase 1: Fundamentos"
-  week: number;
-  
-  // New Architecture Fields
-  videoSource: VideoSource;
-  fileId: string; // YouTube Video ID or Google Drive File ID
+  description: string; // Breve descripción manual
   thumbnailUrl: string;
   
-  // AI & Content Fields
-  transcript?: string; // Long text
-  aiSummary?: string;
-  quiz?: QuizQuestion[];
+  // Metadata de Organización
+  phase: string; // "Fase 1", "Fase 2"
+  week: number;
+  tags: string[];
+
+  // Contenido
+  videoUrl: string; // URL directa (Meet, Drive, YouTube, Vimeo)
+  videoSourceType: 'YOUTUBE' | 'DRIVE' | 'DIRECT';
   
-  resources: ResourceLink[];
+  // Inteligencia & Contexto
+  transcriptText: string; // El texto completo de la clase para el contexto de la IA
+  transcriptUrl?: string; // Link al doc original
+  
+  // Generado por Gemini
+  aiSummary: string; // Resumen ejecutivo
+  aiKeyTakeaways: string[]; // Puntos clave
+  quiz: QuizQuestion[]; // Quiz generado
+  
+  createdAt: string;
 }
 
-export interface ResourceLink {
-  label: string;
-  url: string;
-  type: 'pdf' | 'link' | 'code';
-}
-
-export interface Progress {
+export interface QuizQuestion {
   id: string;
-  userId: string;
-  classId: string;
-  status: 'locked' | 'available' | 'in-progress' | 'completed';
-  score?: number; // 0-100
-  quizScore?: number; // Last quiz attempt score
-  lastAccessed: string; // ISO Date
+  question: string;
+  options: string[];
+  correctAnswerIndex: number;
+  explanation?: string; // Explicación de por qué es correcta
 }
 
-// Helper type for the Google Sheet Row structure simulation
-export type SheetRow = (string | number | boolean)[];
+// Tabla de Inscripción/Progreso (Join Table)
+export interface Enrollment {
+  userId: string;
+  courseId: string;
+  status: 'LOCKED' | 'AVAILABLE' | 'IN_PROGRESS' | 'COMPLETED';
+  progressPercent: number; // 0-100 (Video watch progress)
+  quizScore?: number;
+  lastAccessedAt: string;
+  notes?: string; // Notas personales del alumno
+}

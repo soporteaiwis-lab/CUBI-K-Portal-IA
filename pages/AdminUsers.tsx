@@ -1,13 +1,13 @@
 import React from 'react';
 import { GlassCard, Button, Badge } from '../components/ui';
-import { User, ClassModule, Progress, UserRole } from '../types';
-import { db } from '../services/googleSheetService';
+import { User, Course, Enrollment, UserRole } from '../types';
+import { db } from '../services/database';
 import { Search } from 'lucide-react';
 
 interface AdminUsersProps {
   users: User[];
-  progress: Progress[];
-  classes: ClassModule[];
+  progress: Enrollment[];
+  classes: Course[];
   onRefresh: () => void;
   currentUser: User | null;
 }
@@ -16,7 +16,7 @@ export const AdminUsers: React.FC<AdminUsersProps> = ({ users, progress, classes
   
   const calculateProgress = (userId: string) => {
     if (classes.length === 0) return 0;
-    const completed = progress.filter(p => p.userId === userId && p.status === 'completed').length;
+    const completed = progress.filter(p => p.userId === userId && p.status === 'COMPLETED').length;
     return Math.round((completed / classes.length) * 100);
   };
 

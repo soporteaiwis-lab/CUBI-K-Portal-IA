@@ -1,13 +1,13 @@
 import React from 'react';
 import { GlassCard } from '../components/ui';
-import { User, ClassModule, Progress, UserRole } from '../types';
+import { User, Course, Enrollment, UserRole } from '../types';
 import { Users, BookOpen, TrendingUp, Activity } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
 interface AdminDashboardProps {
   users: User[];
-  classes: ClassModule[];
-  allProgress: Progress[];
+  classes: Course[];
+  allProgress: Enrollment[];
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ users, classes, allProgress }) => {
@@ -20,7 +20,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ users, classes, 
   let totalCompletion = 0;
   
   students.forEach(student => {
-    const studentProgress = allProgress.filter(p => p.userId === student.id && p.status === 'completed');
+    const studentProgress = allProgress.filter(p => p.userId === student.id && p.status === 'COMPLETED');
     if (classes.length > 0) {
         totalCompletion += (studentProgress.length / classes.length);
     }
@@ -32,7 +32,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ users, classes, 
 
   // Chart Data: Completion per Class
   const classPerformance = classes.map(cls => {
-      const completedCount = allProgress.filter(p => p.classId === cls.id && p.status === 'completed').length;
+      const completedCount = allProgress.filter(p => p.courseId === cls.id && p.status === 'COMPLETED').length;
       return {
           name: `Sem ${cls.week}`,
           completions: completedCount,

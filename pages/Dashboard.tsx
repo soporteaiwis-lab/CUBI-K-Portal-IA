@@ -1,28 +1,28 @@
 import React from 'react';
 import { GlassCard } from '../components/ui';
-import { User, ClassModule, Progress, UserRole } from '../types';
+import { User, Course, Enrollment, UserRole } from '../types';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { Clock, Award, TrendingUp, BookOpen } from 'lucide-react';
 
 interface DashboardProps {
   user: User;
-  progress: Progress[];
-  classes: ClassModule[];
+  progress: Enrollment[];
+  classes: Course[];
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ user, progress, classes }) => {
-  const completedCount = progress.filter(p => p.status === 'completed').length;
-  const inProgressCount = progress.filter(p => p.status === 'in-progress').length;
-  const totalScore = progress.reduce((acc, curr) => acc + (curr.score || 0), 0);
+  const completedCount = progress.filter(p => p.status === 'COMPLETED').length;
+  const inProgressCount = progress.filter(p => p.status === 'IN_PROGRESS').length;
+  const totalScore = progress.reduce((acc, curr) => acc + (curr.quizScore || 0), 0);
   const averageScore = completedCount > 0 ? Math.round(totalScore / completedCount) : 0;
 
   // Prepare Chart Data
   const chartData = classes.map(cls => {
-    const prog = progress.find(p => p.classId === cls.id);
+    const prog = progress.find(p => p.courseId === cls.id);
     return {
       name: `Sem ${cls.week}`,
-      score: prog?.score || 0,
-      status: prog?.status || 'locked'
+      score: prog?.quizScore || 0,
+      status: prog?.status || 'LOCKED'
     };
   });
 
@@ -116,8 +116,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, progress, classes })
           <GlassCard className="h-full">
             <h3 className="text-xl font-bold mb-6">Próxima Clase</h3>
             {classes.filter(c => {
-               const p = progress.find(pr => pr.classId === c.id);
-               return p?.status === 'in-progress' || p?.status === 'available';
+               const p = progress.find(pr => pr.courseId === c.id);
+               return p?.status === 'IN_PROGRESS' || p?.status === 'AVAILABLE';
             }).slice(0, 1).map(nextClass => (
               <div key={nextClass.id} className="group cursor-pointer">
                 <div className="relative overflow-hidden rounded-xl mb-4 aspect-video">
@@ -137,8 +137,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, progress, classes })
               </div>
             ))}
             {classes.filter(c => {
-               const p = progress.find(pr => pr.classId === c.id);
-               return p?.status === 'in-progress' || p?.status === 'available';
+               const p = progress.find(pr => pr.courseId === c.id);
+               return p?.status === 'IN_PROGRESS' || p?.status === 'AVAILABLE';
             }).length === 0 && (
                <div className="flex flex-col items-center justify-center h-[200px] text-gray-500 text-center">
                  <Award className="w-12 h-12 mb-2 opacity-50" />

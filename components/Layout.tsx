@@ -83,7 +83,7 @@ export const Layout: React.FC<LayoutProps> = ({
               />
               <div className="overflow-hidden">
                 <p className="text-sm font-semibold truncate">{currentUser.name}</p>
-                <p className="text-xs text-purple-400 font-medium uppercase">{currentUser.role === 'admin' ? 'Administrador' : 'Estudiante'}</p>
+                <p className="text-xs text-purple-400 font-medium uppercase">{currentUser.role === UserRole.ADMIN ? 'Administrador' : 'Estudiante'}</p>
               </div>
             </div>
           </div>
